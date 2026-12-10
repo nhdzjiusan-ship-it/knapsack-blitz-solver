@@ -15,7 +15,11 @@ python3 main.py < input.txt
 
 ## Input / output
 
-Input (from stdin):
+Graded I/O is file-based: the batch is read from `/input/<id>.in`
+and the answers are written to `/output/<id>.out` (standard input
+is closed and standard output is not read by the grader).
+
+Input format:
 
 ```
 T
@@ -29,8 +33,8 @@ wN vN
 Output: one line per case, the maximum total value with total weight
 at most `W`. Every answer is the exact optimum — no heuristics.
 
-If stdin is empty, the program also looks for a single `*.in` file
-under `/input` (the grader's case-file layout) and reads that instead.
+Run locally, the program reads the same format from stdin and
+prints the answers to stdout.
 
 ## How it works
 

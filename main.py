@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact 0/1 knapsack solver.
 
-Reads a batch of instances from standard input:
+Reads a batch of instances, one block per case:
 
     T
     N W
@@ -13,8 +13,15 @@ Reads a batch of instances from standard input:
 and writes one line per case: the maximum total value achievable
 with total weight <= W.
 
-Python 3.13, standard library only, no network, no file writes,
-fully deterministic (no randomness, no time-dependent output --
+Graded I/O is file-based: the batch is read from /input/<id>.in
+and the answers are written to /output/<id>.out (standard input
+is closed and standard output is not read by the grader). Run
+locally, the program reads the same format from stdin and prints
+the answers to stdout instead.
+
+Python 3.13, standard library only, no network, writes only its
+answer file in the graded layout, fully deterministic (no
+randomness, no time-dependent output --
 the branch-and-bound fallback is node-capped, with a CPU-time
 backstop that is set far above what the node cap can reach).
 
@@ -299,10 +306,20 @@ def solve_case(items, W):
 
 
 def _read_input():
-    data = sys.stdin.buffer.read().split()
+    """Return (tokens, input_name).
+
+    The grader mounts one case file at /input/<id>.in and closes
+    stdin; locally the batch arrives on stdin.  input_name is the
+    case file's stem when the batch came from /input, else None.
+    """
+    data = []
+    try:
+        data = sys.stdin.buffer.read().split()
+    except Exception:
+        data = []
     if not data:
-        # Grader fallback: the case file may sit at /input/<id>.in
-        # while stdin arrives empty.
+        # Grader layout: the case file sits at /input/<id>.in
+        # while stdin arrives closed/empty.
         try:
             import os
 
@@ -312,14 +329,14 @@ def _read_input():
                     with open(os.path.join("/input", name), "rb") as fh:
                         data = fh.read().split()
                     if data:
-                        break
+                        return data, name[:-3]
         except Exception:
             pass
-    return data
+    return data, None
 
 
 def main():
-    data = _read_input()
+    data, input_name = _read_input()
     if not data:
         return
     nums = list(map(int, data))
@@ -339,9 +356,21 @@ def main():
             items.append((nums[pos], nums[pos + 1]))
             pos += 2
         out.append(str(solve_case(items, W)))
-    sys.stdout.write("\n".join(out))
+    text = "\n".join(out)
     if out:
-        sys.stdout.write("\n")
+        text += "\n"
+    sys.stdout.write(text)
+    if input_name is not None:
+        # Grader layout: answers go to /output/<id>.out. Stdout
+        # is not read there, so a stdout-only program scores zero.
+        try:
+            import os
+
+            os.makedirs("/output", exist_ok=True)
+            with open(os.path.join("/output", input_name + ".out"), "w") as fh:
+                fh.write(text)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

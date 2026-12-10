@@ -135,3 +135,30 @@ Bounty: `u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0b313`
    fix anything it names.
 6. Submit with the user's confirmation of bounty, repo and commit;
    the entry message is signed with the wallet on the account.
+
+## Fix 2026-12-10 ~17:56 SGT — graded I/O is file-based (kit check pass)
+
+While running the kit checks, the kit's own rules (competition.yaml,
+"Entries read a file and write a file, not standard input and
+output") showed the entry had a fatal I/O mismatch: main.py only
+printed answers to stdout, but the grader closes stdin, does not
+read stdout, and expects answers in /output/<id>.out. A stdout-only
+program scores zero; "reading standard input" is listed among the
+bugs that fail hidden tests.
+
+Fix (local copy only; needs a new commit before submitting):
+- `_read_input()` now returns (tokens, input_name) and tolerates a
+  closed stdin (falls through to /input).
+- `main()` still prints to stdout, and when the batch came from
+  /input/<id>.in it also writes the same answers to
+  /output/<id>.out (creating /output if needed).
+- Docstring and README "Input / output" updated to describe the
+  file-based graded I/O first, stdin/stdout as the local run mode.
+- Removed a stray `__pycache__/main.cpython-312.pyc` from the local
+  copy (created by a local test run; must never be committed —
+  the checks refuse compiled code).
+
+Not verified by re-running the tests or the kit's local grader in
+this session (kit execution was blocked by a runtime
+execution-risk check on the downloaded kit content); re-run the
+test suite and the kit's local grade before pushing the new commit.
